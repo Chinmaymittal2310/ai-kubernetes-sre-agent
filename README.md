@@ -4,6 +4,15 @@ An AI-powered Kubernetes monitoring and troubleshooting
 assistant that combines real-time Kubernetes evidence,
 Prometheus metrics, and Gemini AI to investigate workload
 failures and recommend remediation actions.
+[![CI Pipeline](https://github.com/Chinmaymittal2310/ai-kubernetes-sre-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Chinmaymittal2310/ai-kubernetes-sre-agent/actions/workflows/ci.yml)
+
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![AI](https://img.shields.io/badge/AI-Gemini-purple)
+![Monitoring](https://img.shields.io/badge/Monitoring-Prometheus-orange)
+
 
 ## Overview
 
