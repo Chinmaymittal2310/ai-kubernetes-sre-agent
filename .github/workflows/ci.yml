@@ -1,0 +1,84 @@
+name: KubeSRE AI - Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Validate, Build and Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip check
+
+      - name: Validate Python syntax
+        run: python -m compileall agent/
+
+      - name: Validate application imports
+        run: |
+          PYTHONPATH=agent python -c "from api import app; print('FastAPI import successful')"
+          PYTHONPATH=agent python -c "from graph import graph; print('LangGraph import successful')"
+
+      - name: Build Docker image
+        run: |
+          docker build -t ai-kubernetes-sre-agent:ci .
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ai-kubernetes-sre-agent:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "HIGH,CRITICAL"
+
+      - name: Start application container
+        run: |
+          docker run -d \
+            --name sre-agent-test \
+            -p 127.0.0.1:8000:8000 \
+            ai-kubernetes-sre-agent:ci
+
+      - name: Test API health endpoint
+        run: |
+          curl --fail --silent --show-error \
+            --retry 15 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            http://127.0.0.1:8000/health
+
+      - name: Verify frontend availability
+        run: |
+          curl --fail --silent --show-error \
+            http://127.0.0.1:8000/ui \
+            -o /dev/null
+
+      - name: Display container logs
+        if: always()
+        run: docker logs sre-agent-test || true
+
+      - name: Clean up test container
+        if: always()
+        run: docker rm -f sre-agent-test || true
